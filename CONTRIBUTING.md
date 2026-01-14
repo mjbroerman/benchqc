@@ -204,6 +204,30 @@ async def test_async_function():
     assert result == expected
 ```
 
+**Testing with Actual Eval Logs:**
+
+When adding new features that affect scoring or evaluation behavior, **always verify with actual eval logs**:
+
+```bash
+# 1. Run a small eval with the new feature
+uv run inspect eval benchqc/qc_judge \
+  --model anthropic/claude-sonnet-4-5-20250929 \
+  -T base_task=gsm8k \
+  -T ground_truth_path=data/truth/gsm8k_platinum/gsm8k_ground_truth.json \
+  -T fewshot=0 \
+  --limit 3
+
+# 2. View the logs to verify correct behavior
+uv run inspect view
+
+# 3. Check the log structure manually:
+# - Verify target field contains expected values
+# - Check score values and metadata
+# - Ensure sample metadata is preserved correctly
+```
+
+This is critical because unit tests may pass while the actual eval behavior is incorrect. Always test the full pipeline before committing changes that affect qc_judge or qc_check.
+
 ## Git Workflow
 
 ### Branch Naming

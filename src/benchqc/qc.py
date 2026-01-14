@@ -21,6 +21,7 @@ def qc_judge(
     base_task: str,
     rubric_criteria: str = DEFAULT_VALIDITY_CRITERIA,
     grader_model: str = "anthropic/claude-sonnet-4-5-20250929",
+    ground_truth_path: str | None = None,
     **task_kwargs: Any,
 ) -> Task:
     r"""Wrap any eval with validity judgment rubric.
@@ -29,18 +30,35 @@ def qc_judge(
         base_task: Name of base eval ("bbh", "gsm8k", etc.)
         rubric_criteria: Validity rubric text
         grader_model: Model to use for grading
+        ground_truth_path: Optional path to ground truth JSON file.
+            If provided, replaces targets with ground truth labels.
         **task_kwargs: All options from base task (subset_name, limit, etc.)
 
     Returns:
         Task with transformed dataset and validity scorer
 
     Example:
+        # Without ground truth (normal LLM judgment)
         inspect eval benchqc/qc_judge \
             --model anthropic/claude-sonnet-4-5-20250929 \
             -T base_task=bbh \
             -T subset_name=causal_judgement \
             -T limit=10
+
+        # With ground truth (use pre-labeled scores)
+        inspect eval benchqc/qc_judge \
+            --model anthropic/claude-sonnet-4-5-20250929 \
+            -T base_task=gsm8k \
+            -T ground_truth_path=data/truth/gsm8k_platinum/gsm8k_ground_truth.json \
+            -T limit=10
     """
+    # Load ground truth if provided
+    ground_truth = None
+    if ground_truth_path:
+        from benchqc.ground_truth import load_ground_truth
+
+        ground_truth = load_ground_truth(ground_truth_path)
+
     # Strategy: Override few-shot defaults to zero-shot for faster QC judgment
     # When judging task quality, we don't need examples - just the task itself
     # This can reduce runtime from 26 min to 15 sec per sample for BBH
@@ -53,8 +71,10 @@ def qc_judge(
     task_fn = get_task(base_task)
     base = task_fn(**task_kwargs)
 
-    # Transform dataset
-    transformed = transform_dataset_for_judge(base.dataset, rubric_criteria)
+    # Transform dataset with ground truth
+    transformed = transform_dataset_for_judge(
+        base.dataset, rubric_criteria, ground_truth=ground_truth
+    )
 
     # Return modified task
     return task_with(
