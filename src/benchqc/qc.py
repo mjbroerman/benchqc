@@ -1,0 +1,112 @@
+"""QC task wrappers for wrapping any inspect_evals task."""
+
+from typing import Any
+
+from inspect_ai import Task, task, task_with
+
+from benchqc.check import ANSWER_IN_QUESTION_TEMPLATE, check_scorer, check_solver
+from benchqc.judge import (
+    DEFAULT_VALIDITY_CRITERIA,
+    validity_judge_solver,
+    validity_scorer,
+)
+from benchqc.utils import (
+    get_task,
+    transform_dataset_for_judge,
+)
+
+
+@task
+def qc_judge(
+    base_task: str,
+    rubric_criteria: str = DEFAULT_VALIDITY_CRITERIA,
+    grader_model: str = "anthropic/claude-sonnet-4-5-20250929",
+    **task_kwargs: Any,
+) -> Task:
+    r"""Wrap any eval with validity judgment rubric.
+
+    Args:
+        base_task: Name of base eval ("bbh", "gsm8k", etc.)
+        rubric_criteria: Validity rubric text
+        grader_model: Model to use for grading
+        **task_kwargs: All options from base task (subset_name, limit, etc.)
+
+    Returns:
+        Task with transformed dataset and validity scorer
+
+    Example:
+        inspect eval benchqc/qc_judge \
+            --model anthropic/claude-sonnet-4-5-20250929 \
+            -T base_task=bbh \
+            -T subset_name=causal_judgement \
+            -T limit=10
+    """
+    # Strategy: Override few-shot defaults to zero-shot for faster QC judgment
+    # When judging task quality, we don't need examples - just the task itself
+    # This can reduce runtime from 26 min to 15 sec per sample for BBH
+    if base_task == "bbh" and "prompt_type" not in task_kwargs:
+        task_kwargs["prompt_type"] = "zero_shot"
+    # TODO: Add similar overrides for other few-shot tasks as we support them
+    # (e.g., MMLU, ARC, etc. - check inspect_evals docs for default prompt types)
+
+    # Get base task with all options
+    task_fn = get_task(base_task)
+    base = task_fn(**task_kwargs)
+
+    # Transform dataset
+    transformed = transform_dataset_for_judge(base.dataset, rubric_criteria)
+
+    # Return modified task
+    return task_with(
+        base,
+        dataset=transformed,
+        solver=validity_judge_solver(rubric_criteria=rubric_criteria),
+        scorer=validity_scorer(),
+    )
+
+
+@task
+def qc_check(
+    base_task: str,
+    check_name: str = "answer_in_question",
+    grader_model: str = "anthropic/claude-sonnet-4-5-20250929",
+    **task_kwargs: Any,
+) -> Task:
+    r"""Wrap any eval with binary checks.
+
+    Args:
+        base_task: Name of base eval
+        check_name: Which check to run ("answer_in_question")
+        grader_model: Model to use for checking
+        **task_kwargs: All options from base task
+
+    Returns:
+        Task with transformed dataset and check scorer
+
+    Example:
+        inspect eval benchqc/qc_check \
+            --model anthropic/claude-sonnet-4-5-20250929 \
+            -T base_task=bbh \
+            -T subset_name=date_understanding \
+            -T limit=10
+    """
+    # Get base task
+    task_fn = get_task(base_task)
+    base = task_fn(**task_kwargs)
+
+    # Get check template
+    if check_name == "answer_in_question":
+        check_template = ANSWER_IN_QUESTION_TEMPLATE
+    else:
+        raise ValueError(f"Unknown check: {check_name}")
+
+    # Transform dataset - store check template in metadata like judge does
+    transformed = transform_dataset_for_judge(base.dataset, check_template)
+
+    # Return modified task - now uses check_solver to generate model responses
+    return task_with(
+        base,
+        dataset=transformed,
+        solver=check_solver(check_template=check_template),
+        scorer=check_scorer(check_name=check_name, grader_model=grader_model),
+    )

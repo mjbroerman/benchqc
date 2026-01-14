@@ -17,6 +17,7 @@ venv/
 .pytest_cache/
 .coverage
 htmlcov/
+logs/
 
 # Type checking and linting
 .mypy_cache/

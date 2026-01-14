@@ -17,6 +17,20 @@ def test_main():
     assert callable(main)
 
 
+def test_qc_judge_import():
+    """Test that qc_judge can be imported."""
+    from benchqc import qc_judge
+
+    assert callable(qc_judge)
+
+
+def test_qc_check_import():
+    """Test that qc_check can be imported."""
+    from benchqc import qc_check
+
+    assert callable(qc_check)
+
+
 @pytest.mark.asyncio
 async def test_async_placeholder():
     """Placeholder async test."""

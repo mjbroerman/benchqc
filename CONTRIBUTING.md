@@ -47,8 +47,19 @@ Thank you for your interest in contributing to benchqc (benchmark quality check)
 
 ### Environment Variables
 
-- `OPENROUTER_API_KEY`: Required for running evaluations with LLM models
+- `ANTHROPIC_API_KEY`: Required for running evaluations with LLM models
 - Add environment variables to a `.env` file in the project root (gitignored)
+
+### Using the CLI
+
+All `inspect` commands must be run with `uv run` prefix to use the correct virtual environment:
+
+```bash
+uv run inspect view          # View evaluation logs
+uv run inspect eval ...      # Run evaluations
+```
+
+Do NOT use the system `inspect` command directly, as it may use a different environment.
 
 ## Development Workflow
 
