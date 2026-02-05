@@ -326,16 +326,18 @@ name = "benchqc"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "arviz" },
     { name = "hibayes" },
     { name = "inspect-ai" },
     { name = "inspect-evals" },
+    { name = "openai" },
+    { name = "pystan" },
 ]
 
 [package.optional-dependencies]
 dev = [
     { name = "anthropic" },
     { name = "mypy" },
-    { name = "openai" },
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -346,12 +348,14 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "anthropic", marker = "extra == 'dev'", specifier = ">=0.75.0" },
+    { name = "arviz", specifier = ">=0.23.0" },
     { name = "hibayes", editable = "../hibayes" },
-    { name = "inspect-ai", specifier = ">=0.3.160" },
-    { name = "inspect-evals", specifier = ">=0.3.104" },
+    { name = "inspect-ai", editable = "../inspect_ai" },
+    { name = "inspect-evals", editable = "../inspect_evals" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.8.0" },
-    { name = "openai", marker = "extra == 'dev'", specifier = ">=1.99.7" },
+    { name = "openai", specifier = ">=1.99.7" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.6.0" },
+    { name = "pystan", specifier = ">=3.10.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.24.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0.0" },
@@ -598,6 +602,20 @@ wheels = [
 ]
 
 [[package]]
+name = "clikit"
+version = "0.6.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "crashtest", marker = "python_full_version < '4'" },
+    { name = "pastel" },
+    { name = "pylev" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/0b/07/27d700f8447c0ca81454a4acdb7eb200229a6d06fe0b1439acc3da49a53f/clikit-0.6.2.tar.gz", hash = "sha256:442ee5db9a14120635c5990bcdbfe7c03ada5898291f0c802f77be71569ded59", size = 56214, upload-time = "2020-06-09T20:17:18.298Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f2/3d/4394c710b9195b83382dc67bdd1040e5ebfc3fc8df90e20fe74341298c57/clikit-0.6.2-py2.py3-none-any.whl", hash = "sha256:71268e074e68082306e23d7369a7b99f824a0ef926e55ba2665e911f7208489e", size = 91825, upload-time = "2020-06-09T20:17:17.178Z" },
+]
+
+[[package]]
 name = "colorama"
 version = "0.4.6"
 source = { registry = "https://pypi.org/simple" }
@@ -824,6 +842,15 @@ wheels = [
 ]
 
 [[package]]
+name = "crashtest"
+version = "0.3.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/08/3c/5ec13020a4693fab34e1f438fe6e96aed6551740e1f4a5cc66e8b84491ea/crashtest-0.3.1.tar.gz", hash = "sha256:42ca7b6ce88b6c7433e2ce47ea884e91ec93104a4b754998be498a8e6c3d37dd", size = 4333, upload-time = "2020-07-31T13:32:29.862Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/76/97/2a99f020be5e4a5a97ba10bc480e2e6a889b5087103a2c6b952b5f819d27/crashtest-0.3.1-py3-none-any.whl", hash = "sha256:300f4b0825f57688b47b6d70c6a31de33512eb2fa1ac614f780939aa0cf91680", size = 6966, upload-time = "2020-07-31T13:32:28.18Z" },
+]
+
+[[package]]
 name = "cryptography"
 version = "46.0.3"
 source = { registry = "https://pypi.org/simple" }
@@ -890,7 +917,7 @@ wheels = [
 
 [[package]]
 name = "datasets"
-version = "4.4.2"
+version = "4.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dill" },
@@ -908,9 +935,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "xxhash" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c4/54/9359803da96bc65439a28fbb014dc2c90b7d4d8034a93b72362b0d40191f/datasets-4.4.2.tar.gz", hash = "sha256:9de16e415c4ba4713eac0493f7c7dc74f3aa21599297f00cc6ddab409cb7b24b", size = 586474, upload-time = "2025-12-19T15:03:09.129Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/55/bf/bb927bde63d649296c83e883171ae77074717c1b80fe2868b328bd0dbcbb/datasets-4.5.0.tar.gz", hash = "sha256:00c698ce1c2452e646cc5fad47fef39d3fe78dd650a8a6eb205bb45eb63cd500", size = 588384, upload-time = "2026-01-14T18:27:54.297Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/b5/fefa518c809de7bced5cddb7c21c010da66fa2ae494bda96844a280cc6ce/datasets-4.4.2-py3-none-any.whl", hash = "sha256:6f5ef3417504d9cd663c71c1b90b9a494ff4c2076a2cd6a6e40ceee6ad95befc", size = 512268, upload-time = "2025-12-19T15:03:07.087Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/d5/0d563ea3c205eee226dc8053cf7682a8ac588db8acecd0eda2b587987a0b/datasets-4.5.0-py3-none-any.whl", hash = "sha256:b5d7e08096ffa407dd69e58b1c0271c9b2506140839b8d99af07375ad31b6726", size = 515196, upload-time = "2026-01-14T18:27:52.419Z" },
 ]
 
 [[package]]
@@ -1643,6 +1670,33 @@ wheels = [
 ]
 
 [[package]]
+name = "httpstan"
+version = "4.13.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "appdirs" },
+    { name = "marshmallow" },
+    { name = "numpy" },
+    { name = "setuptools" },
+    { name = "webargs" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/d5/e7998ed6558debc5029f7d6f1dc60bee494ff41d2a77dc20df464a885abf/httpstan-4.13.0-cp312-cp312-macosx_13_0_x86_64.whl", hash = "sha256:046cc66f0adbf7e149361ccaa76a0e1478ed865490d1288eb91ef5007d4de590", size = 39632875, upload-time = "2024-07-03T16:26:15.175Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/59/995c89214322d4705043e4beb8e05461c490f04be213c3f6f0d76caa99a6/httpstan-4.13.0-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:f597aea27ea4026d8a4e175dea074d316af1ccc72b61c18bda87b53b59ddb29d", size = 39557020, upload-time = "2025-11-14T15:57:20.974Z" },
+    { url = "https://files.pythonhosted.org/packages/13/d4/a51e9f5bbf7ab50d6e975431da79cd39fd99136231ed326e2bd10720fc78/httpstan-4.13.0-cp312-cp312-macosx_15_0_arm64.whl", hash = "sha256:f225765ccc22851ce51be2300a90d70091137d559344825a25950532b26a89c7", size = 39720683, upload-time = "2025-11-13T10:59:59.947Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/d8/b97e532306a8d7e0aa5d5d9b236e42851c662eb19bfba055bc880fd5b0f4/httpstan-4.13.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:be64a0bfc0ea436197da07e143630980a294cc55318250e2797655e68ffdc03f", size = 45548033, upload-time = "2025-11-13T11:00:53.961Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/6e/069e28610b85d93341ce830b1470aa103d19ba0eded27ab718264041e2c1/httpstan-4.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:a452f600e314f107f6bc17e43905ea2f3aaeebf8b8b98350e861aacf84476382", size = 45553384, upload-time = "2024-07-03T16:08:59.31Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/78/390017e85b26a491df9ac0b442bb33c82e422d280c308a61e057cdd56efc/httpstan-4.13.0-cp313-cp313-macosx_13_0_x86_64.whl", hash = "sha256:dfb5bc019969659d46ad3e4db93bf4c1cebb787f9b7fd32ca66fc38beca6c861", size = 39632876, upload-time = "2025-02-06T01:14:38.119Z" },
+    { url = "https://files.pythonhosted.org/packages/41/21/8bcd1318ce59725b3c133f2c7de2c4806fbfb6e9ca03b9f125ecd69e763f/httpstan-4.13.0-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:7db6e08a44f89b20491f3fc46fa7cfe2bab01c7519c318648687cce68bf968da", size = 39557012, upload-time = "2025-11-14T15:56:26.77Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/0e/845fb932cbe7011bc8471cfd6b207a0e653e7fd712415e433fa9b4107dfb/httpstan-4.13.0-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:ffa4923273585d4e91ba5168c4308b0587789de8c043bb0d00ecc0b7642ad246", size = 39720492, upload-time = "2025-11-13T11:01:04.436Z" },
+    { url = "https://files.pythonhosted.org/packages/76/71/546158d24a46d38b928a2406cacdb05cee0086f000e954358c32842dc8e2/httpstan-4.13.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:6b4e9de61b199318bef1141871bf73742a1b657cf95491f21c45c735a8ffeaa3", size = 45548152, upload-time = "2025-11-13T11:00:55.747Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/b0/87f3b199e9312e7d75e68da1202f32d0a1d4046eb32702226d003ea4aeee/httpstan-4.13.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:21dffe0201a5866059d2ed75322c36613421ced1a33d769b992afcc7953766f0", size = 45548094, upload-time = "2025-02-05T21:27:18.117Z" },
+    { url = "https://files.pythonhosted.org/packages/74/31/7bb2fb766da4ddda88bce7a6105a1d3877eaf29ba6e77ade2484698f5bd8/httpstan-4.13.0-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:40a5d03845c49ef2c5d60e1eda297b2e72571d1ba2f074aaf064db41e5cecedf", size = 39553950, upload-time = "2025-11-14T15:58:39.366Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/78/7720e37e44515011d977e3e3e25b3b800d6c7a71afcd94a71ef38f734801/httpstan-4.13.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:bb8dba968b0c4f4e6332e4c14ed004c07d2bce78b2bf6d47e787433c986197b2", size = 45546271, upload-time = "2025-11-14T15:59:07.637Z" },
+]
+
+[[package]]
 name = "httpx"
 version = "0.28.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1784,8 +1838,7 @@ wheels = [
 
 [[package]]
 name = "inspect-ai"
-version = "0.3.160"
-source = { registry = "https://pypi.org/simple" }
+source = { editable = "../inspect_ai" }
 dependencies = [
     { name = "aioboto3" },
     { name = "aiohttp" },
@@ -1824,15 +1877,114 @@ dependencies = [
     { name = "universal-pathlib" },
     { name = "zipp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3f/1a/c4a35fe9cd49983f511c1cd6b832547fb464b40176feba3a9df3be512a5e/inspect_ai-0.3.160.tar.gz", hash = "sha256:8aadaa65fb23730430388ee6ba1be4a5da697e78dab77075d7d2522a2ebd0cb6", size = 43312939, upload-time = "2026-01-09T14:38:30.833Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/6f/40/29d4cdcb6a292877cb5283d9641f454866e74fc2ae83010f42eb19de3779/inspect_ai-0.3.160-py3-none-any.whl", hash = "sha256:46238194abc910f101963bb0938967c919ac71681edfab0ebee5403dd28c11e2", size = 34520873, upload-time = "2026-01-09T14:38:24.698Z" },
+
+[package.metadata]
+requires-dist = [
+    { name = "adlfs", marker = "extra == 'dev'", specifier = ">=2025.8.0" },
+    { name = "aioboto3", specifier = ">=13.0.0" },
+    { name = "aiohttp", specifier = ">=3.9.0" },
+    { name = "anthropic", marker = "extra == 'dev'", specifier = ">=0.62.0" },
+    { name = "anyio", specifier = ">=4.8.0" },
+    { name = "azure-ai-inference", marker = "extra == 'dev'" },
+    { name = "azure-identity", marker = "extra == 'dev'" },
+    { name = "beautifulsoup4", specifier = ">=4.10.0" },
+    { name = "boto3" },
+    { name = "build", marker = "extra == 'dist'" },
+    { name = "click", specifier = ">=8.1.3,!=8.2.0,<8.2.2" },
+    { name = "click", marker = "extra == 'doc'", specifier = ">=8.2.0" },
+    { name = "debugpy" },
+    { name = "docstring-parser", specifier = ">=0.16" },
+    { name = "exceptiongroup", marker = "python_full_version < '3.11'", specifier = ">=1.0.2" },
+    { name = "fastapi", marker = "extra == 'dev'" },
+    { name = "frozendict", specifier = ">=2.4.6" },
+    { name = "fsspec", specifier = ">=2023.1.0,<=2025.9.0" },
+    { name = "google-genai", marker = "extra == 'dev'" },
+    { name = "griffe", marker = "extra == 'dev'" },
+    { name = "griffe", marker = "extra == 'doc'" },
+    { name = "groq", marker = "extra == 'dev'" },
+    { name = "httpx" },
+    { name = "huggingface-hub", marker = "extra == 'dev'", specifier = ">=1.0.0" },
+    { name = "ijson", specifier = ">=3.2.0" },
+    { name = "inspect-scout", marker = "extra == 'dev'" },
+    { name = "ipython", marker = "extra == 'dev'" },
+    { name = "jsonlines", specifier = ">=3.0.0" },
+    { name = "jsonpatch", specifier = ">=1.32" },
+    { name = "jsonpath-ng", specifier = ">=1.6.0" },
+    { name = "jsonpath-ng", marker = "extra == 'dev'" },
+    { name = "jsonref", specifier = ">=1.1.0" },
+    { name = "jsonschema", specifier = ">3.1.1" },
+    { name = "jupyter", marker = "extra == 'doc'" },
+    { name = "markdown", marker = "extra == 'dev'" },
+    { name = "markdown", marker = "extra == 'doc'" },
+    { name = "mcp", marker = "extra == 'dev'", specifier = ">=1.10.0" },
+    { name = "mcp-server-fetch", marker = "extra == 'dev-mcp-tests'" },
+    { name = "mcp-server-git", marker = "extra == 'dev-mcp-tests'" },
+    { name = "mistralai", marker = "extra == 'dev'" },
+    { name = "mmh3", specifier = ">3.1.0" },
+    { name = "moto", extras = ["server"], marker = "extra == 'dev'" },
+    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.17.0" },
+    { name = "nbformat", marker = "extra == 'dev'" },
+    { name = "nest-asyncio2" },
+    { name = "numpy" },
+    { name = "openai", marker = "extra == 'dev'" },
+    { name = "pandas", marker = "extra == 'dev'", specifier = ">=2.0.0" },
+    { name = "pandas-stubs", marker = "extra == 'dev'" },
+    { name = "panflute", marker = "extra == 'dev'" },
+    { name = "panflute", marker = "extra == 'doc'" },
+    { name = "pip", marker = "extra == 'dev'" },
+    { name = "platformdirs", specifier = ">=2.3.0" },
+    { name = "pre-commit", marker = "extra == 'dev'" },
+    { name = "psutil" },
+    { name = "pyarrow", marker = "extra == 'dev'", specifier = ">=10.0.1" },
+    { name = "pyarrow-stubs", marker = "extra == 'dev'" },
+    { name = "pydantic", specifier = ">=2.11.4" },
+    { name = "pylint", marker = "extra == 'dev'" },
+    { name = "pytest", marker = "extra == 'dev'" },
+    { name = "pytest-asyncio", marker = "extra == 'dev'" },
+    { name = "pytest-cov", marker = "extra == 'dev'" },
+    { name = "pytest-dotenv", marker = "extra == 'dev'" },
+    { name = "pytest-mock", marker = "extra == 'dev'" },
+    { name = "pytest-watcher", marker = "extra == 'dev'" },
+    { name = "pytest-xdist", marker = "extra == 'dev'" },
+    { name = "python-dotenv", specifier = ">=0.16.0" },
+    { name = "pyyaml" },
+    { name = "quarto-cli", marker = "extra == 'doc'", specifier = "==1.7.32" },
+    { name = "rich", specifier = ">=13.3.3,!=14.0.0" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = "==0.9.6" },
+    { name = "s3fs", specifier = ">=2023" },
+    { name = "semver", specifier = ">=3.0.0" },
+    { name = "shortuuid" },
+    { name = "sniffio" },
+    { name = "tenacity" },
+    { name = "textual", specifier = ">=2.1.0" },
+    { name = "textual-dev", marker = "extra == 'dev'", specifier = ">=0.86.2" },
+    { name = "tiktoken", specifier = ">=0.12.0" },
+    { name = "together", marker = "extra == 'dev'" },
+    { name = "trio", marker = "extra == 'dev'" },
+    { name = "twine", marker = "extra == 'dist'" },
+    { name = "types-aioboto3", marker = "extra == 'dev'" },
+    { name = "types-beautifulsoup4", marker = "extra == 'dev'" },
+    { name = "types-boto3", marker = "extra == 'dev'" },
+    { name = "types-botocore", marker = "extra == 'dev'" },
+    { name = "types-grpcio", marker = "extra == 'dev'" },
+    { name = "types-jsonpatch", marker = "extra == 'dev'" },
+    { name = "types-jsonschema", marker = "extra == 'dev'" },
+    { name = "types-markdown", marker = "extra == 'dev'" },
+    { name = "types-protobuf", marker = "extra == 'dev'" },
+    { name = "types-psutil", marker = "extra == 'dev'" },
+    { name = "types-python-dateutil", marker = "extra == 'dev'" },
+    { name = "types-pyyaml", marker = "extra == 'dev'" },
+    { name = "typing-extensions", specifier = ">=4.9.0" },
+    { name = "universal-pathlib", specifier = ">=0.2.6" },
+    { name = "uvicorn", marker = "extra == 'dev'" },
+    { name = "xai-sdk", marker = "extra == 'dev'" },
+    { name = "zipp", specifier = ">=3.19.1" },
 ]
+provides-extras = ["dev", "dev-mcp-tests", "doc", "dist"]
 
 [[package]]
 name = "inspect-evals"
-version = "0.3.104"
-source = { registry = "https://pypi.org/simple" }
+source = { editable = "../inspect_evals" }
 dependencies = [
     { name = "backoff" },
     { name = "datasets" },
@@ -1847,9 +1999,149 @@ dependencies = [
     { name = "tiktoken" },
     { name = "toml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ff/cb/f61b274edadd8b0bea123c83e563a6e3d6bcb96fc31c5ce5b9c96fc6ea0a/inspect_evals-0.3.104.tar.gz", hash = "sha256:7468af0c4f3bf432d3e00bb45deea89e191d5237146e44ff0471d46115ff6783", size = 83819613, upload-time = "2025-12-30T13:08:53.622Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ba/b5/2b3bc8049d17ac92be89a3422c0e91d3a784e77febf03420793f9a25fe41/inspect_evals-0.3.104-py3-none-any.whl", hash = "sha256:2758b1e00a8157f1b968a5994174f5fb0b519c65c2d07248909bd7ca5f85ab34", size = 80510354, upload-time = "2025-12-30T13:08:46.298Z" },
+
+[package.metadata]
+requires-dist = [
+    { name = "accelerate", marker = "extra == 'novelty-bench'", specifier = ">=1.11.0" },
+    { name = "anthropic", marker = "extra == 'fortress'" },
+    { name = "antlr4-python3-runtime", marker = "extra == 'math'", specifier = "~=4.11.0" },
+    { name = "backoff", specifier = ">=2.2.0" },
+    { name = "beautifulsoup4", marker = "extra == 'mind2web'" },
+    { name = "bioc", marker = "extra == 'medqa'" },
+    { name = "bs4", marker = "extra == 'agentic-misalignment'" },
+    { name = "build", marker = "extra == 'dist'" },
+    { name = "click", marker = "extra == 'b3'" },
+    { name = "datasets", specifier = ">=4.5.0" },
+    { name = "deepdiff", marker = "extra == 'agentdojo'" },
+    { name = "detoxify", marker = "extra == 'bold'" },
+    { name = "docker", marker = "extra == 'swe-bench'" },
+    { name = "drain3", marker = "extra == 'paperbench'" },
+    { name = "gdown", marker = "extra == 'abstention-bench'" },
+    { name = "gdown", marker = "extra == 'scicode'" },
+    { name = "gdown", marker = "extra == 'sciknoweval'" },
+    { name = "gensim", marker = "python_full_version < '3.13' and extra == 'sciknoweval'" },
+    { name = "google-genai", marker = "extra == 'gdm-capabilities'", specifier = ">=1.56.0" },
+    { name = "h5py", marker = "extra == 'scicode'" },
+    { name = "hf-xet" },
+    { name = "huggingface-hub", marker = "extra == 'personality'" },
+    { name = "huggingface-hub", extras = ["cli"], marker = "extra == 'gdpval'" },
+    { name = "hydra-core", marker = "extra == 'abstention-bench'", specifier = ">=1.4.0.dev1" },
+    { name = "immutabledict", marker = "extra == 'stealth'" },
+    { name = "inspect-ai", specifier = ">=0.3.158" },
+    { name = "inspect-cyber", marker = "extra == 'cybench'", specifier = "==0.1.0" },
+    { name = "inspect-cyber", marker = "extra == 'terminal-bench-2'", specifier = ">=0.1.0" },
+    { name = "inspect-evals", extras = ["abstention-bench", "agentdojo", "b3", "bold", "core-bench", "cybench", "fortress", "gdm-capabilities", "gdpval", "ifeval", "mind2web", "novelty-bench", "paperbench", "sciknoweval", "sevenllm", "stealth", "swe-bench", "vimgolf"], marker = "extra == 'test'" },
+    { name = "instruction-following-eval", marker = "extra == 'ifeval'", git = "https://github.com/josejg/instruction_following_eval?rev=main" },
+    { name = "jieba", marker = "extra == 'sevenllm'", specifier = "==0.42.1" },
+    { name = "jinja2" },
+    { name = "jsonlines", marker = "extra == 'abstention-bench'" },
+    { name = "jsonlines", marker = "extra == 'swe-bench'" },
+    { name = "jupyter", marker = "extra == 'doc'" },
+    { name = "langdetect", marker = "extra == 'ifeval'" },
+    { name = "loguru", marker = "extra == 'abstention-bench'" },
+    { name = "lxml", marker = "extra == 'mind2web'" },
+    { name = "lxml-stubs", marker = "extra == 'mind2web'" },
+    { name = "matplotlib", marker = "extra == 'ahb'" },
+    { name = "nltk", marker = "extra == 'makemesay'" },
+    { name = "nltk", marker = "extra == 'sciknoweval'" },
+    { name = "numpy", specifier = ">=1.26.0" },
+    { name = "omegaconf", marker = "extra == 'abstention-bench'", specifier = ">=2.4.0.dev2" },
+    { name = "openai", marker = "extra == 'fortress'" },
+    { name = "pandas", marker = "extra == 'niah'" },
+    { name = "pandas", marker = "extra == 'worldsense'" },
+    { name = "pillow", specifier = ">=11.3.0" },
+    { name = "protobuf", marker = "extra == 'novelty-bench'", specifier = ">=6.33.1" },
+    { name = "pydantic", specifier = ">=2.10.0" },
+    { name = "pydantic", extras = ["email"], marker = "extra == 'agentdojo'" },
+    { name = "python-dateutil", marker = "extra == 'gdm-capabilities'" },
+    { name = "python-dotenv", marker = "extra == 'b3'" },
+    { name = "pyyaml", specifier = ">=5.1.0" },
+    { name = "quarto-cli", marker = "extra == 'doc'" },
+    { name = "rdchiral", marker = "extra == 'sciknoweval'" },
+    { name = "rdkit", marker = "extra == 'sciknoweval'" },
+    { name = "requests", specifier = ">=2.32.0" },
+    { name = "rich", marker = "extra == 'gdm-capabilities'" },
+    { name = "rouge", marker = "extra == 'sevenllm'", specifier = "==1.0.1" },
+    { name = "rouge-score", marker = "extra == 'b3'" },
+    { name = "rouge-score", marker = "extra == 'sciknoweval'" },
+    { name = "scikit-learn", marker = "extra == 'abstention-bench'" },
+    { name = "scipy", marker = "extra == 'core-bench'" },
+    { name = "scipy", marker = "extra == 'scicode'" },
+    { name = "scipy", marker = "extra == 'sciknoweval'" },
+    { name = "scipy", marker = "extra == 'stealth'" },
+    { name = "sentence-transformers", marker = "extra == 'sevenllm'", specifier = "==5.1.1" },
+    { name = "sentencepiece", marker = "extra == 'novelty-bench'", specifier = ">=0.2.1" },
+    { name = "swebench", marker = "extra == 'swe-bench'", specifier = ">=3.0.15" },
+    { name = "sympy", marker = "extra == 'math'" },
+    { name = "sympy", marker = "extra == 'scicode'" },
+    { name = "tabulate", marker = "extra == 'stealth'" },
+    { name = "tenacity", marker = "extra == 'b3'" },
+    { name = "tf-keras", marker = "python_full_version < '3.13' and extra == 'sevenllm'" },
+    { name = "tiktoken", specifier = ">=0.11.0" },
+    { name = "toml", specifier = ">=0.10.2" },
+    { name = "torch", marker = "extra == 'abstention-bench'" },
+    { name = "torch", marker = "extra == 'bold'" },
+    { name = "torch", marker = "extra == 'novelty-bench'", specifier = ">=2.9.1" },
+    { name = "transformers", marker = "extra == 'bold'" },
+    { name = "transformers", marker = "extra == 'novelty-bench'", specifier = ">=4.57.1" },
+    { name = "twine", marker = "extra == 'dist'" },
+    { name = "types-beautifulsoup4", marker = "extra == 'mind2web'" },
+    { name = "vadersentiment", marker = "extra == 'bold'" },
+    { name = "vimgolf", marker = "extra == 'vimgolf'", specifier = "==0.5.1" },
+    { name = "wget", marker = "extra == 'abstention-bench'" },
+]
+provides-extras = ["b3", "agentdojo", "swe-bench", "math", "worldsense", "mind2web", "sevenllm", "scicode", "ifeval", "ahb", "medqa", "niah", "core-bench", "personality", "sciknoweval", "stealth", "cybench", "terminal-bench-2", "bold", "makemesay", "abstention-bench", "fortress", "vimgolf", "gdpval", "agentic-misalignment", "novelty-bench", "gdm-capabilities", "paperbench", "test", "doc", "dist"]
+
+[package.metadata.requires-dev]
+cve-bench = [{ name = "cvebench", marker = "python_full_version >= '3.12'", git = "https://github.com/Scott-Simmons/cve-bench.git?rev=92541add2ebd89e5b15ed260eb5d0e9b5102c33e" }]
+dev = [
+    { name = "anthropic" },
+    { name = "google-genai", specifier = ">=1.56.0" },
+    { name = "inspect-ai", git = "https://github.com/UKGovernmentBEIS/inspect_ai" },
+    { name = "inspect-scout" },
+    { name = "mypy" },
+    { name = "openai", specifier = ">=1.99.7" },
+    { name = "pandas" },
+    { name = "pandas-stubs" },
+    { name = "plotly-express" },
+    { name = "polars" },
+    { name = "polyfactory" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
+    { name = "pytest-dotenv" },
+    { name = "pytest-mock" },
+    { name = "pytest-reportlog" },
+    { name = "pytest-rerunfailures", specifier = ">=15.0" },
+    { name = "pytest-xdist" },
+    { name = "ruff", specifier = "==0.13.2" },
+    { name = "types-pillow" },
+    { name = "types-pyyaml" },
+    { name = "types-requests" },
+]
+ifeval = [{ name = "instruction-following-eval", git = "https://github.com/josejg/instruction_following_eval?rev=main" }]
+livebench = [
+    { name = "livebench", marker = "python_full_version < '3.13' or sys_platform != 'win32'", git = "https://github.com/LiveBench/LiveBench.git?rev=1c4c655" },
+    { name = "nltk" },
+    { name = "sentencepiece", specifier = ">=0.2.1" },
+]
+mle-bench = [
+    { name = "docker" },
+    { name = "mlebench", marker = "python_full_version >= '3.11'", git = "https://github.com/openai/mle-bench.git?rev=main" },
+]
+test-py311-or-lower = [
+    { name = "livebench", git = "https://github.com/LiveBench/LiveBench.git?rev=1c4c655" },
+    { name = "mlebench", marker = "python_full_version >= '3.11'", git = "https://github.com/openai/mle-bench.git?rev=main" },
+    { name = "nltk" },
+    { name = "sentencepiece", specifier = ">=0.2.1" },
+]
+test-py312-or-higher = [
+    { name = "cvebench", marker = "python_full_version >= '3.12'", git = "https://github.com/Scott-Simmons/cve-bench.git?rev=92541add2ebd89e5b15ed260eb5d0e9b5102c33e" },
+    { name = "livebench", marker = "(python_full_version >= '3.12' and sys_platform != 'win32') or (python_full_version == '3.12.*' and sys_platform == 'win32')", git = "https://github.com/LiveBench/LiveBench.git?rev=1c4c655" },
+    { name = "mlebench", marker = "python_full_version >= '3.12'", git = "https://github.com/openai/mle-bench.git?rev=main" },
+    { name = "nltk", marker = "python_full_version >= '3.12'" },
+    { name = "sentencepiece", marker = "python_full_version >= '3.12'", specifier = ">=0.2.1" },
 ]
 
 [[package]]
@@ -2327,6 +2619,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/fb/df/5bd7a48c256faecd1d36edc13133e51397e41b73bb77e1a69deab746ebac/markupsafe-3.0.3-cp314-cp314t-win32.whl", hash = "sha256:915c04ba3851909ce68ccc2b8e2cd691618c4dc4c4232fb7982bca3f41fd8c3d", size = 14819, upload-time = "2025-09-27T18:37:26.285Z" },
     { url = "https://files.pythonhosted.org/packages/1a/8a/0402ba61a2f16038b48b39bccca271134be00c5c9f0f623208399333c448/markupsafe-3.0.3-cp314-cp314t-win_amd64.whl", hash = "sha256:4faffd047e07c38848ce017e8725090413cd80cbc23d86e55c587bf979e579c9", size = 15426, upload-time = "2025-09-27T18:37:27.316Z" },
     { url = "https://files.pythonhosted.org/packages/70/bc/6f1c2f612465f5fa89b95bead1f44dcb607670fd42891d8fdcd5d039f4f4/markupsafe-3.0.3-cp314-cp314t-win_arm64.whl", hash = "sha256:32001d6a8fc98c8cb5c947787c5d08b0a50663d139f1305bac5885d98d9b40fa", size = 14146, upload-time = "2025-09-27T18:37:28.327Z" },
+]
+
+[[package]]
+name = "marshmallow"
+version = "3.26.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/55/79/de6c16cc902f4fc372236926b0ce2ab7845268dcc30fb2fbb7f71b418631/marshmallow-3.26.2.tar.gz", hash = "sha256:bbe2adb5a03e6e3571b573f42527c6fe926e17467833660bebd11593ab8dfd57", size = 222095, upload-time = "2025-12-22T06:53:53.309Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/be/2f/5108cb3ee4ba6501748c4908b908e55f42a5b66245b4cfe0c99326e1ef6e/marshmallow-3.26.2-py3-none-any.whl", hash = "sha256:013fa8a3c4c276c24d26d84ce934dc964e2aa794345a0f8c7e5a7191482c8a73", size = 50964, upload-time = "2025-12-22T06:53:51.801Z" },
 ]
 
 [[package]]
@@ -2942,6 +3246,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pastel"
+version = "0.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/76/f1/4594f5e0fcddb6953e5b8fe00da8c317b8b41b547e2b3ae2da7512943c62/pastel-0.2.1.tar.gz", hash = "sha256:e6581ac04e973cac858828c6202c1e1e81fee1dc7de7683f3e1ffe0bfd8a573d", size = 7555, upload-time = "2020-09-16T19:21:12.43Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/aa/18/a8444036c6dd65ba3624c63b734d3ba95ba63ace513078e1580590075d21/pastel-0.2.1-py2.py3-none-any.whl", hash = "sha256:4349225fcdf6c2bb34d483e523475de5bb04a5c10ef711263452cb37d7dd4364", size = 5955, upload-time = "2020-09-16T19:21:11.409Z" },
+]
+
+[[package]]
 name = "pathlib-abc"
 version = "0.5.2"
 source = { registry = "https://pypi.org/simple" }
@@ -3438,12 +3751,58 @@ wheels = [
 ]
 
 [[package]]
+name = "pylev"
+version = "1.4.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/11/f2/404d2bfa30fb4ee7c7a7435d593f9f698b25d191cafec69dd0c726f02f11/pylev-1.4.0.tar.gz", hash = "sha256:9e77e941042ad3a4cc305dcdf2b2dec1aec2fbe3dd9015d2698ad02b173006d1", size = 4710, upload-time = "2021-05-30T20:07:59.989Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/04/78/95cfe72991d22994f0ec5a3b742b31c95a28344d33e06b69406b68398a29/pylev-1.4.0-py2.py3-none-any.whl", hash = "sha256:7b2e2aa7b00e05bb3f7650eb506fc89f474f70493271a35c242d9a92188ad3dd", size = 6080, upload-time = "2021-05-30T20:07:58.473Z" },
+]
+
+[[package]]
 name = "pyparsing"
 version = "3.3.1"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/33/c1/1d9de9aeaa1b89b0186e5fe23294ff6517fce1bc69149185577cd31016b2/pyparsing-3.3.1.tar.gz", hash = "sha256:47fad0f17ac1e2cad3de3b458570fbc9b03560aa029ed5e16ee5554da9a2251c", size = 1550512, upload-time = "2025-12-23T03:14:04.391Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8b/40/2614036cdd416452f5bf98ec037f38a1afb17f327cb8e6b652d4729e0af8/pyparsing-3.3.1-py3-none-any.whl", hash = "sha256:023b5e7e5520ad96642e2c6db4cb683d3970bd640cdf7115049a6e9c3682df82", size = 121793, upload-time = "2025-12-23T03:14:02.103Z" },
+]
+
+[[package]]
+name = "pysimdjson"
+version = "6.0.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/88/a0/2ed02ea282713e84099a07b96e736062d93ac32d81cae482a9ceee39e9c1/pysimdjson-6.0.2.tar.gz", hash = "sha256:ddbd6fecd42aa01c5c87d3c79b8ede1885b6763337d21745587a5392572c1f45", size = 1213207, upload-time = "2024-02-06T05:18:33.957Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ec/0f/2d54463c3ed685b8f874a7e1f1511c07380467242268ea7d74b7bdbafd70/pysimdjson-6.0.2-cp312-cp312-macosx_10_9_universal2.whl", hash = "sha256:1312105f88a84eb45e15718ff315276e3f325e6463b6f82299ec769e3245a713", size = 379542, upload-time = "2024-02-06T05:17:31.696Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/d1/e24d10b15b1639541fc2532aee5b2bbad7c747a2fc08a76a8e9f5ae9bcca/pysimdjson-6.0.2-cp312-cp312-macosx_10_9_x86_64.whl", hash = "sha256:3feb31f9f14edf7f696a5129195d5063d8053c3d77b84edd74db09f548a49a0f", size = 217141, upload-time = "2024-02-06T05:17:32.951Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/d7/dc4e81f18e00555a6cbe101dfe8006f21fab5d056bb8090d06b60a282c59/pysimdjson-6.0.2-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:88d6a37f4cc6a59d8c9301f5517de2fda7702f9307e3eeebf3b661d7f93d29fa", size = 1370913, upload-time = "2024-02-06T05:17:34.536Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/05/a82de260dcbc32ae1ff5190ce19deb76f9d7d9178b3e04d6da104972e49e/pysimdjson-6.0.2-cp312-cp312-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:dab9620a5666ff56200d5d28adb871cdafef14d4acd6ae0da1c9ea633039aab1", size = 1179986, upload-time = "2024-02-06T05:17:36.64Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/79/7ef516116f27b65dfb0fe9ac658a1364a8bf1cdbf55129d71a1db822ec15/pysimdjson-6.0.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:07c9ce9b84d5e926581ebef48fa9e9e44d2dbde42a9d7931a9479c3a696fe38c", size = 1855680, upload-time = "2024-02-06T05:17:38.06Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/62/e29aac17a348d84b3b958811593b50e249c17a8553bb54bbd53813bba6cb/pysimdjson-6.0.2-cp312-cp312-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:2f8bf66143bc51c10ed304eeb34a9b4916fdaf5e108db0912f886a724b8f0aa7", size = 1133029, upload-time = "2024-02-06T05:17:39.568Z" },
+    { url = "https://files.pythonhosted.org/packages/88/70/ec055c13188ec51274c7b1fb0a2c330560e32a357ef6563993eb7351455f/pysimdjson-6.0.2-cp312-cp312-musllinux_1_1_aarch64.whl", hash = "sha256:3d0677a64874dcf9db19982b5339a8f79ef590d0514041390a3611851b918c90", size = 1872958, upload-time = "2024-02-06T05:17:41.681Z" },
+    { url = "https://files.pythonhosted.org/packages/11/f7/53b0cf8457d4878a418ad7be9e716d6351bcd440cd74395d8301a9f53ea8/pysimdjson-6.0.2-cp312-cp312-musllinux_1_1_i686.whl", hash = "sha256:ac7436bba6eaa04bd8e74dfed2aa539e6753c41fe85e045a33eb1e8dc18af650", size = 1685416, upload-time = "2024-02-06T05:17:43.847Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/9a/832e27d0966900757d991cdc07375d7b72af6392738ac56de005a298d987/pysimdjson-6.0.2-cp312-cp312-musllinux_1_1_ppc64le.whl", hash = "sha256:7335c83d99aa63917537cd57b59d4eb914d8d961a5bd79508094d0938b431dd1", size = 1722004, upload-time = "2024-02-06T05:17:45.558Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/6e/d79dc7b7a83f33c35096dfa5b78cc21b37c208e2766ecfcf746f59cf14fa/pysimdjson-6.0.2-cp312-cp312-musllinux_1_1_x86_64.whl", hash = "sha256:146fcf72d2479cd4d788fbc19d02108ad1183460b8e930ec53359b1163075f60", size = 2369835, upload-time = "2024-02-06T05:17:47.667Z" },
+    { url = "https://files.pythonhosted.org/packages/29/bb/9b867f84a9916ba9f2d73d7ad64ae669c4f1d7e68c3f9310fd6fcfe35e97/pysimdjson-6.0.2-cp312-cp312-win32.whl", hash = "sha256:257de8d41bad74e1c195cf1f69df12b3899aa9c7911583960d680870c7665faf", size = 127161, upload-time = "2024-02-06T05:17:49.038Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/c5/5ac56fedd7dff700769dfded8bad80b6da9a6ff33bfa993f8a41535c1223/pysimdjson-6.0.2-cp312-cp312-win_amd64.whl", hash = "sha256:c4efb641eefce647c347d5df7175830960cc0f8d2c9a5158c0a1950278493521", size = 175291, upload-time = "2024-02-06T05:17:50.271Z" },
+]
+
+[[package]]
+name = "pystan"
+version = "3.10.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "clikit" },
+    { name = "httpstan" },
+    { name = "numpy" },
+    { name = "pysimdjson" },
+    { name = "setuptools" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/17/37/ee0b2b1ecb30e459537b91a33a7f8d9c205a88bf68356e2b8a749d0a0c21/pystan-3.10.0.tar.gz", hash = "sha256:2e6c1cdbec8b2769f134b35a19e59e6655074da0c2f807af78dc310a99a8eb79", size = 13789, upload-time = "2024-07-03T17:04:17.916Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3f/7f/657d722f81035931513a9760751a215f09fb1474c15c043b5a5ed17e61ca/pystan-3.10.0-py3-none-any.whl", hash = "sha256:14d54cb708d9cf209cba03cd6f5493d484b0cb528bd5836f5c38d3fa0d2b343f", size = 13906, upload-time = "2024-07-03T17:04:15.124Z" },
 ]
 
 [[package]]
@@ -4270,6 +4629,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/24/30/6b0809f4510673dc723187aeaf24c7f5459922d01e2f794277a3dfb90345/wcwidth-0.2.14.tar.gz", hash = "sha256:4d478375d31bc5395a3c55c40ccdf3354688364cd61c4f6adacaa9215d0b3605", size = 102293, upload-time = "2025-09-22T16:29:53.023Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/af/b5/123f13c975e9f27ab9c0770f514345bd406d0e8d3b7a0723af9d43f710af/wcwidth-0.2.14-py2.py3-none-any.whl", hash = "sha256:a7bb560c8aee30f9957e5f9895805edd20602f2d7f720186dfd906e82b4982e1", size = 37286, upload-time = "2025-09-22T16:29:51.641Z" },
+]
+
+[[package]]
+name = "webargs"
+version = "8.7.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "marshmallow" },
+    { name = "packaging" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/37/64/17afc4e6f47eef154a553c6e56adcc9f1ac3003305c7df978d11aa62937e/webargs-8.7.1.tar.gz", hash = "sha256:799bf9039c76c23fd8dc1951107a75a9e561203c15d6ae8f89c1e46e234636c1", size = 97351, upload-time = "2025-10-29T16:07:50.066Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/41/ef/b0d17f3943429358184449771b592e0e1d33bbeaa6ed326434a95eac187b/webargs-8.7.1-py3-none-any.whl", hash = "sha256:a184aed9d2509e6e14ab99ee3e9dc3a614c7070affe94cd4dfdb0d002e0a6e5f", size = 32500, upload-time = "2025-10-29T16:07:47.895Z" },
 ]
 
 [[package]]

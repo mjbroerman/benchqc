@@ -10,6 +10,7 @@ from benchqc.judge import (
     validity_judge_solver,
     validity_scorer,
 )
+from benchqc.scorer_fix import match_fix
 from benchqc.utils import (
     get_task,
     transform_dataset_for_judge,
@@ -130,3 +131,72 @@ def qc_check(
         solver=check_solver(check_template=check_template),
         scorer=check_scorer(check_name=check_name, grader_model=grader_model),
     )
+
+
+@task
+def rs_fix(
+    base_task: str,
+    **task_kwargs: Any,
+) -> Task:
+    r"""Generate responses with fixed numeric scoring.
+
+    This wrapper replaces the scorer with match_fix ONLY if the base task
+    uses match(numeric=True). Use this for response generation workflows where
+    you want to run a model with temperature and epochs to generate multiple
+    responses per task, scored with the corrected numeric matcher.
+
+    The fixes in match_fix:
+    - Strips % from numeric punctuation
+    - Checks if target is numeric AFTER stripping punctuation
+    - Adds numeric_tolerance for fuzzy matching (rounds to target decimals)
+
+    Recommended defaults for response generation:
+    - temperature: 0.5 (set via --temperature)
+    - epochs: 4 (set via --epochs)
+    - model: openrouter/anthropic/claude-haiku-4.5 (set via --model)
+    - fewshot: 0 (set via -T fewshot=0 or handled automatically for gsm8k)
+
+    Args:
+        base_task: Name of base eval ("gsm8k", "math", etc.)
+        **task_kwargs: All options from base task (fewshot, limit, etc.)
+
+    Returns:
+        Task with fixed numeric scoring (if base task uses numeric matching)
+
+    Example:
+        # Generate responses with recommended defaults
+        inspect eval benchqc/rs_fix \
+            --model openrouter/anthropic/claude-haiku-4.5 \
+            -T base_task=gsm8k \
+            -T fewshot=0 \
+            -T limit=100 \
+            --temperature 0.5 \
+            --epochs 4
+
+        # Quick test run
+        inspect eval benchqc/rs_fix \
+            --model openrouter/anthropic/claude-haiku-4.5 \
+            -T base_task=gsm8k \
+            --sample-id gsm8k_7d6e6c59
+    """
+    # Set fewshot=0 by default for tasks that support it
+    # (gsm8k defaults to 10, which is slow for response generation)
+    if "fewshot" not in task_kwargs and base_task in ["gsm8k", "math"]:
+        task_kwargs["fewshot"] = 0
+
+    # Get base task with all options
+    task_fn = get_task(base_task)
+    base = task_fn(**task_kwargs)
+
+    # Replace scorer for known numeric tasks that use match(numeric=True)
+    # These are tasks where we know they use numeric matching and benefit from the fix
+    numeric_match_tasks = ["gsm8k", "math", "aime"]
+
+    if base_task in numeric_match_tasks:
+        return task_with(
+            base,
+            scorer=match_fix(numeric=True),
+        )
+    else:
+        # Return base task unmodified for other tasks
+        return base

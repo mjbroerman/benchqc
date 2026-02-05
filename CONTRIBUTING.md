@@ -22,7 +22,7 @@ Thank you for your interest in contributing to benchqc (benchmark quality check)
 
    ```bash
    git clone <repository-url>
-   cd capability-benchmark-generation-benchqc
+   cd benchqc
    ```
 
 3. Install dependencies (includes dev tools):
@@ -209,24 +209,35 @@ async def test_async_function():
 When adding new features that affect scoring or evaluation behavior, **always verify with actual eval logs**:
 
 ```bash
-# 1. Run a small eval with the new feature
+# 1. Run a small eval with the new feature (qc_judge example)
 uv run inspect eval benchqc/qc_judge \
   --model anthropic/claude-sonnet-4-5-20250929 \
   -T base_task=gsm8k \
   -T ground_truth_path=data/truth/gsm8k_platinum/gsm8k_ground_truth.json \
-  -T fewshot=0 \
   --limit 3
 
-# 2. View the logs to verify correct behavior
+# 2. Test response generation with fixed scoring (rs_fix example)
+uv run inspect eval benchqc/rs_fix \
+  --model anthropic/claude-sonnet-4-5-20250929 \
+  -T base_task=gsm8k \
+  --limit 3
+
+# 3. View the logs to verify correct behavior
 uv run inspect view
 
-# 3. Check the log structure manually:
+# 4. Check the log structure manually:
 # - Verify target field contains expected values
 # - Check score values and metadata
 # - Ensure sample metadata is preserved correctly
 ```
 
-This is critical because unit tests may pass while the actual eval behavior is incorrect. Always test the full pipeline before committing changes that affect qc_judge or qc_check.
+This is critical because unit tests may pass while the actual eval behavior is incorrect. Always test the full pipeline before committing changes that affect qc_judge, qc_check, or rs_fix.
+
+**Available BenchQC Tasks:**
+
+- `benchqc/qc_judge` - LLM-judge validity assessment with optional ground truth labels
+- `benchqc/qc_check` - Binary quality checks (e.g., answer_in_question)
+- `benchqc/rs_fix` - Response generation with fixed numeric scoring
 
 ## Git Workflow
 

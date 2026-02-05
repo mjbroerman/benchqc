@@ -8,9 +8,12 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "arviz>=0.23.0",
     "hibayes",
     "inspect-ai>=0.3.160",
     "inspect-evals>=0.3.104",
+    "openai>=1.99.7",
+    "pystan>=3.10.0",
 ]
 
 [project.optional-dependencies]
@@ -22,11 +25,13 @@ dev = [
     "ruff>=0.13.0",
     "pre-commit>=3.6.0",
     "anthropic>=0.75.0",
-    "openai>=1.99.7",
 ]
 
 [project.scripts]
 benchqc = "benchqc:main"
+
+[project.entry-points.inspect_ai]
+benchqc = "benchqc._registry"
 
 [build-system]
 requires = ["uv_build>=0.8.23,<0.9.0"]
@@ -34,6 +39,8 @@ build-backend = "uv_build"
 
 [tool.uv.sources]
 hibayes = { path = "../hibayes", editable = true }
+inspect-evals = { path = "../inspect_evals", editable = true }
+inspect-ai = { path = "../inspect_ai", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

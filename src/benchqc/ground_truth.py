@@ -1,6 +1,7 @@
 """Ground truth data structures and loading for benchmark quality assessment."""
 
 import json
+from pathlib import Path
 from typing import Any, TypedDict
 
 
@@ -72,7 +73,7 @@ def load_ground_truth(path: str) -> GroundTruth:
     """Load and validate ground truth JSON.
 
     Args:
-        path: Path to ground truth JSON file
+        path: Path to ground truth JSON file (absolute or relative to cwd)
 
     Returns:
         GroundTruth object with indexed data
@@ -81,7 +82,12 @@ def load_ground_truth(path: str) -> GroundTruth:
         FileNotFoundError: If path doesn't exist
         ValueError: If JSON is malformed or incompatible version
     """
-    with open(path) as f:
+    # Convert to absolute path if relative
+    abs_path = Path(path)
+    if not abs_path.is_absolute():
+        abs_path = Path.cwd() / path
+
+    with open(abs_path) as f:
         data = json.load(f)
 
     # Validate format version
