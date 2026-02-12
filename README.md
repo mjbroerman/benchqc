@@ -31,3 +31,13 @@ Manually checking benchmarks for validity and reliability is time-consuming and 
 ## Status
 
 Work in progress.
+
+## Implementation Notes
+
+### Task Loading
+
+The QC wrappers (`qc_judge`, `qc_check`, `rs_fix`) now support all ~115+ tasks in [inspect_evals](https://github.com/UKGovernmentBEIS/inspect_evals) through dynamic loading. No hardcoded whitelist is maintained - tasks are loaded directly from the `inspect_evals._registry` module.
+
+### Scorer Fixes
+
+The `rs_fix` wrapper uses a temporary hardcoded list of tasks (`["gsm8k", "math", "aime"]`) that benefit from the fixed numeric scorer. This list will be removed once the [upstream inspect_ai fix](https://github.com/UKGovernmentBEIS/inspect_ai/issues) is merged. For other tasks, `rs_fix` acts as a passthrough wrapper.

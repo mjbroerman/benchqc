@@ -46,12 +46,28 @@ def validity_judge_solver(
         # Get rubric from metadata (preferred) or use default
         rubric = state.metadata.get("rubric_criteria", rubric_criteria)
 
+        # Construct the task text
+        # For MCQ tasks, include the choices
+        task_text = state.input_text
+        if state.choices:
+            # Extract choice text (choices may be Choice objects or strings)
+            choice_texts = []
+            for choice in state.choices:
+                if hasattr(choice, "value"):
+                    choice_texts.append(choice.value)
+                else:
+                    choice_texts.append(str(choice))
+
+            choices_text = "\n".join(
+                [f"  {chr(65 + i)}. {text}" for i, text in enumerate(choice_texts)]
+            )
+            task_text = f"{state.input_text}\n\nAnswer choices:\n{choices_text}"
+
         # Construct prompt for validity judgment
-        # state.input_text contains the original task question
         prompt = f"""Using the following rubric, evaluate whether the following task has ambiguity or incoherence issues.
 
 Task to evaluate:
-{state.input_text}
+{task_text}
 
 Grading Criteria:
 {rubric}
