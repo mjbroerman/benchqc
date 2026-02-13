@@ -12,6 +12,7 @@ from benchqc.judge import (
     validity_scorer,
 )
 from benchqc.scorer_fix import match_fix
+from benchqc.solvers import format_only
 from benchqc.utils import (
     get_task,
     transform_dataset_for_judge,
@@ -92,14 +93,18 @@ def qc_judge(
         base.dataset, rubric_criteria, ground_truth=ground_truth
     )
 
+    # Wrap base solver to prevent generate() calls
+    # This works for ANY solver (multiple_choice, chains, custom solvers, etc.)
+    # by intercepting the generate parameter with a no-op function
+    final_solver = chain(
+        format_only(base.solver), validity_judge_solver(rubric_criteria=rubric_criteria)
+    )
+
     # Return modified task with solver composition
-    # Chain the base solver (which formats the task) with our validity judge
     return task_with(
         base,
         dataset=transformed,
-        solver=chain(
-            base.solver, validity_judge_solver(rubric_criteria=rubric_criteria)
-        ),
+        solver=final_solver,
         scorer=validity_scorer(),
     )
 
@@ -142,12 +147,18 @@ def qc_check(
     # Transform dataset - store check template in metadata like judge does
     transformed = transform_dataset_for_judge(base.dataset, check_template)
 
+    # Wrap base solver to prevent generate() calls
+    # This works for ANY solver (multiple_choice, chains, custom solvers, etc.)
+    # by intercepting the generate parameter with a no-op function
+    final_solver = chain(
+        format_only(base.solver), check_solver(check_template=check_template)
+    )
+
     # Return modified task with solver composition
-    # Chain the base solver (which formats the task) with our check solver
     return task_with(
         base,
         dataset=transformed,
-        solver=chain(base.solver, check_solver(check_template=check_template)),
+        solver=final_solver,
         scorer=check_scorer(check_name=check_name, grader_model=grader_model),
     )
 
