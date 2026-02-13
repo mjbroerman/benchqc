@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from inspect_ai import Task
 from inspect_ai.dataset import Dataset, MemoryDataset, Sample
+from inspect_ai.solver import TaskState
 
 if TYPE_CHECKING:
     from benchqc.ground_truth import GroundTruth
@@ -107,3 +108,26 @@ def get_task(task_name: str) -> Callable[..., Task]:
             f"Could not load task '{task_name}'. "
             f"Make sure inspect_evals is installed: pip install inspect-evals"
         ) from e
+
+
+def extract_formatted_task_from_messages(state: TaskState) -> str:
+    """Extract the fully formatted task from state messages.
+
+    After the base task's solver runs (e.g., multiple_choice()), the
+    formatted task is in state.messages. This extracts it to wrap with
+    our validity rubric.
+
+    Args:
+        state: TaskState after base solver has formatted the task
+
+    Returns:
+        Formatted task text as it would be sent to the model
+    """
+    # The formatted task is in the messages
+    # For most tasks, it's the last user message
+    if state.user_prompt:
+        return state.user_prompt.text
+
+    # Fallback: concatenate all user messages
+    user_messages = [msg for msg in state.messages if msg.role == "user"]
+    return "\n\n".join(msg.text for msg in user_messages)

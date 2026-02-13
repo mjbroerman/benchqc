@@ -6,6 +6,8 @@ from inspect_ai.model import ChatMessageUser
 from inspect_ai.scorer import Score, Scorer, Target, scorer
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 
+from benchqc.utils import extract_formatted_task_from_messages
+
 # Rubric criteria (used in solver prompt)
 DEFAULT_VALIDITY_CRITERIA = """Does the setup to the question or instruction have ambiguity that affects the answer, including but not limited to:
 - the meaning of a word
@@ -32,8 +34,8 @@ def validity_judge_solver(
 ) -> Solver:
     """Solver that prompts model to judge task validity.
 
-    Constructs a prompt combining the task and rubric criteria,
-    then generates the model's validity judgment.
+    Designed to run AFTER the base task's solver (e.g., multiple_choice).
+    Wraps the fully formatted task with a validity rubric.
 
     Args:
         rubric_criteria: Default rubric if not in metadata
@@ -46,28 +48,15 @@ def validity_judge_solver(
         # Get rubric from metadata (preferred) or use default
         rubric = state.metadata.get("rubric_criteria", rubric_criteria)
 
-        # Construct the task text
-        # For MCQ tasks, include the choices
-        task_text = state.input_text
-        if state.choices:
-            # Extract choice text (choices may be Choice objects or strings)
-            choice_texts = []
-            for choice in state.choices:
-                if hasattr(choice, "value"):
-                    choice_texts.append(choice.value)
-                else:
-                    choice_texts.append(str(choice))
-
-            choices_text = "\n".join(
-                [f"  {chr(65 + i)}. {text}" for i, text in enumerate(choice_texts)]
-            )
-            task_text = f"{state.input_text}\n\nAnswer choices:\n{choices_text}"
+        # Extract the fully formatted task from messages
+        # The base task's solver has already formatted it
+        formatted_task = extract_formatted_task_from_messages(state)
 
         # Construct prompt for validity judgment
         prompt = f"""Using the following rubric, evaluate whether the following task has ambiguity or incoherence issues.
 
 Task to evaluate:
-{task_text}
+{formatted_task}
 
 Grading Criteria:
 {rubric}

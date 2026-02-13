@@ -3,6 +3,7 @@
 from typing import Any
 
 from inspect_ai import Task, task, task_with
+from inspect_ai.solver import chain
 
 from benchqc.check import ANSWER_IN_QUESTION_TEMPLATE, check_scorer, check_solver
 from benchqc.judge import (
@@ -91,11 +92,14 @@ def qc_judge(
         base.dataset, rubric_criteria, ground_truth=ground_truth
     )
 
-    # Return modified task
+    # Return modified task with solver composition
+    # Chain the base solver (which formats the task) with our validity judge
     return task_with(
         base,
         dataset=transformed,
-        solver=validity_judge_solver(rubric_criteria=rubric_criteria),
+        solver=chain(
+            base.solver, validity_judge_solver(rubric_criteria=rubric_criteria)
+        ),
         scorer=validity_scorer(),
     )
 
@@ -138,11 +142,12 @@ def qc_check(
     # Transform dataset - store check template in metadata like judge does
     transformed = transform_dataset_for_judge(base.dataset, check_template)
 
-    # Return modified task - now uses check_solver to generate model responses
+    # Return modified task with solver composition
+    # Chain the base solver (which formats the task) with our check solver
     return task_with(
         base,
         dataset=transformed,
-        solver=check_solver(check_template=check_template),
+        solver=chain(base.solver, check_solver(check_template=check_template)),
         scorer=check_scorer(check_name=check_name, grader_model=grader_model),
     )
 
