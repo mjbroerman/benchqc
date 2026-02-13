@@ -6,6 +6,8 @@ from inspect_ai.model import ChatMessageUser
 from inspect_ai.scorer import Score, Scorer, Target, scorer
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 
+from benchqc.utils import extract_formatted_task_from_messages
+
 # Check template
 ANSWER_IN_QUESTION_TEMPLATE = """Check: Does the question text contain the answer or strong hints to the answer?
 
@@ -34,9 +36,12 @@ def check_solver(check_template: str = ANSWER_IN_QUESTION_TEMPLATE) -> Solver:
         # Get check template from metadata (preferred) or use default
         template = state.metadata.get("rubric_criteria", check_template)
 
+        # Extract formatted task (preserves original formatting)
+        task_text = extract_formatted_task_from_messages(state)
+
         # Format check template with sample data
         formatted_check = template.format(
-            input=state.input_text,
+            input=task_text,
             original_target=state.metadata.get("original_target", ""),
         )
 

@@ -6,6 +6,8 @@ from inspect_ai.model import ChatMessageUser
 from inspect_ai.scorer import Score, Scorer, Target, scorer
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 
+from benchqc.utils import extract_formatted_task_from_messages
+
 # Rubric criteria (used in solver prompt)
 DEFAULT_VALIDITY_CRITERIA = """Does the setup to the question or instruction have ambiguity that affects the answer, including but not limited to:
 - the meaning of a word
@@ -32,8 +34,8 @@ def validity_judge_solver(
 ) -> Solver:
     """Solver that prompts model to judge task validity.
 
-    Constructs a prompt combining the task and rubric criteria,
-    then generates the model's validity judgment.
+    Designed to run AFTER the base task's solver (e.g., multiple_choice).
+    Wraps the fully formatted task with a validity rubric.
 
     Args:
         rubric_criteria: Default rubric if not in metadata
@@ -46,12 +48,15 @@ def validity_judge_solver(
         # Get rubric from metadata (preferred) or use default
         rubric = state.metadata.get("rubric_criteria", rubric_criteria)
 
+        # Extract the fully formatted task from messages
+        # The base task's solver has already formatted it
+        formatted_task = extract_formatted_task_from_messages(state)
+
         # Construct prompt for validity judgment
-        # state.input_text contains the original task question
         prompt = f"""Using the following rubric, evaluate whether the following task has ambiguity or incoherence issues.
 
 Task to evaluate:
-{state.input_text}
+{formatted_task}
 
 Grading Criteria:
 {rubric}

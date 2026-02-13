@@ -3,6 +3,7 @@
 from typing import Any
 
 from inspect_ai import Task, task, task_with
+from inspect_ai.solver import chain
 
 from benchqc.check import ANSWER_IN_QUESTION_TEMPLATE, check_scorer, check_solver
 from benchqc.judge import (
@@ -11,6 +12,7 @@ from benchqc.judge import (
     validity_scorer,
 )
 from benchqc.scorer_fix import match_fix
+from benchqc.solvers import format_only
 from benchqc.utils import (
     get_task,
     transform_dataset_for_judge,
@@ -60,16 +62,30 @@ def qc_judge(
 
         ground_truth = load_ground_truth(ground_truth_path)
 
+    from benchqc.task_detect import (
+        get_fewshot_default,
+        supports_fewshot,
+        supports_prompt_type,
+    )
+
+    # Get task function to check capabilities
+    task_fn = get_task(base_task)
+
     # Strategy: Override few-shot defaults to zero-shot for faster QC judgment
     # When judging task quality, we don't need examples - just the task itself
     # This can reduce runtime from 26 min to 15 sec per sample for BBH
-    if base_task == "bbh" and "prompt_type" not in task_kwargs:
+
+    # For BBH and similar tasks that support prompt_type
+    if "prompt_type" not in task_kwargs and supports_prompt_type(task_fn):
         task_kwargs["prompt_type"] = "zero_shot"
-    # TODO: Add similar overrides for other few-shot tasks as we support them
-    # (e.g., MMLU, ARC, etc. - check inspect_evals docs for default prompt types)
+
+    # For tasks with fewshot but no prompt_type (e.g., MMLU, ARC, GSM8K)
+    elif "fewshot" not in task_kwargs and supports_fewshot(task_fn):
+        default = get_fewshot_default(task_fn)
+        if default and default > 0:
+            task_kwargs["fewshot"] = 0
 
     # Get base task with all options
-    task_fn = get_task(base_task)
     base = task_fn(**task_kwargs)
 
     # Transform dataset with ground truth
@@ -77,12 +93,20 @@ def qc_judge(
         base.dataset, rubric_criteria, ground_truth=ground_truth
     )
 
-    # Return modified task
+    # Wrap base solver to prevent generate() calls
+    # This works for ANY solver (multiple_choice, chains, custom solvers, etc.)
+    # by intercepting the generate parameter with a no-op function
+    final_solver = chain(
+        format_only(base.solver), validity_judge_solver(rubric_criteria=rubric_criteria)
+    )
+
+    # Return modified task with solver composition
     return task_with(
         base,
         dataset=transformed,
-        solver=validity_judge_solver(rubric_criteria=rubric_criteria),
+        solver=final_solver,
         scorer=validity_scorer(),
+        epochs=1,  # Override base task epochs (e.g., GPQA's 4)
     )
 
 
@@ -124,12 +148,20 @@ def qc_check(
     # Transform dataset - store check template in metadata like judge does
     transformed = transform_dataset_for_judge(base.dataset, check_template)
 
-    # Return modified task - now uses check_solver to generate model responses
+    # Wrap base solver to prevent generate() calls
+    # This works for ANY solver (multiple_choice, chains, custom solvers, etc.)
+    # by intercepting the generate parameter with a no-op function
+    final_solver = chain(
+        format_only(base.solver), check_solver(check_template=check_template)
+    )
+
+    # Return modified task with solver composition
     return task_with(
         base,
         dataset=transformed,
-        solver=check_solver(check_template=check_template),
+        solver=final_solver,
         scorer=check_scorer(check_name=check_name, grader_model=grader_model),
+        epochs=1,  # Override base task epochs (e.g., GPQA's 4)
     )
 
 
@@ -179,17 +211,24 @@ def rs_fix(
             -T base_task=gsm8k \
             --sample-id gsm8k_7d6e6c59
     """
-    # Set fewshot=0 by default for tasks that support it
-    # (gsm8k defaults to 10, which is slow for response generation)
-    if "fewshot" not in task_kwargs and base_task in ["gsm8k", "math"]:
-        task_kwargs["fewshot"] = 0
+    from benchqc.task_detect import get_fewshot_default, supports_fewshot
+
+    # Get task function (before calling) to check capabilities
+    task_fn = get_task(base_task)
+
+    # Auto-set fewshot=0 for any task that defaults to >0
+    # (e.g., gsm8k defaults to 10, which is slow for response generation)
+    if "fewshot" not in task_kwargs and supports_fewshot(task_fn):
+        default = get_fewshot_default(task_fn)
+        if default and default > 0:
+            task_kwargs["fewshot"] = 0
 
     # Get base task with all options
-    task_fn = get_task(base_task)
     base = task_fn(**task_kwargs)
 
     # Replace scorer for known numeric tasks that use match(numeric=True)
     # These are tasks where we know they use numeric matching and benefit from the fix
+    # NOTE: This is a temporary hardcoded list until upstream inspect_ai fix is merged
     numeric_match_tasks = ["gsm8k", "math", "aime"]
 
     if base_task in numeric_match_tasks:

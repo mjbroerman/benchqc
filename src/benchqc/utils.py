@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from inspect_ai import Task
 from inspect_ai.dataset import Dataset, MemoryDataset, Sample
+from inspect_ai.solver import TaskState
 
 if TYPE_CHECKING:
     from benchqc.ground_truth import GroundTruth
@@ -48,6 +49,7 @@ def transform_dataset_for_judge(
         transformed = Sample(
             input=sample.input,
             target=target,
+            choices=sample.choices if hasattr(sample, "choices") else None,
             id=sample.id,
             metadata={
                 **(sample.metadata or {}),
@@ -65,27 +67,67 @@ def transform_dataset_for_judge(
 def get_task(task_name: str) -> Callable[..., Task]:
     """Dynamically import and return task function from inspect_evals.
 
+    Uses the inspect_evals registry to automatically support all tasks
+    without maintaining a hardcoded whitelist.
+
     Args:
-        task_name: Name of eval ("bbh", "gsm8k", etc.)
+        task_name: Name of eval (any task in inspect_evals._registry)
 
     Returns:
         Task function that can be called with options
 
     Raises:
-        ValueError: If task_name is not supported
-        ImportError: If inspect_evals package is not available
+        ImportError: If task_name is not found in inspect_evals
+
+    Examples:
+        >>> task_fn = get_task("gsm8k")
+        >>> task = task_fn(fewshot=0, limit=10)
+
+        >>> task_fn = get_task("mmlu_5_shot")
+        >>> task = task_fn(subjects=["mathematics"])
     """
-    if task_name == "bbh":
-        from inspect_evals.bbh import bbh
+    try:
+        # Import the entire registry module
+        import inspect_evals._registry as registry
 
-        return bbh
-    elif task_name == "gsm8k":
-        from inspect_evals.gsm8k import gsm8k
+        # Try to get the task function
+        if not hasattr(registry, task_name):
+            # Provide helpful error with available tasks
+            available = [name for name in dir(registry) if not name.startswith("_")]
+            raise ImportError(
+                f"Task '{task_name}' not found in inspect_evals.\n"
+                f"Available tasks: {', '.join(sorted(available[:10]))}...\n"
+                f"See https://github.com/UKGovernmentBEIS/inspect_evals for full list."
+            )
 
-        return gsm8k
-    else:
-        raise ValueError(
-            f"Unknown task: {task_name}. "
-            f"Supported tasks: bbh, gsm8k. "
-            f"To add support for more tasks, update get_task() in utils.py"
-        )
+        task_fn = getattr(registry, task_name)
+        return task_fn
+
+    except ImportError as e:
+        raise ImportError(
+            f"Could not load task '{task_name}'. "
+            f"Make sure inspect_evals is installed: pip install inspect-evals"
+        ) from e
+
+
+def extract_formatted_task_from_messages(state: TaskState) -> str:
+    """Extract the fully formatted task from state messages.
+
+    After the base task's solver runs (e.g., multiple_choice()), the
+    formatted task is in state.messages. This extracts it to wrap with
+    our validity rubric.
+
+    Args:
+        state: TaskState after base solver has formatted the task
+
+    Returns:
+        Formatted task text as it would be sent to the model
+    """
+    # The formatted task is in the messages
+    # For most tasks, it's the last user message
+    if state.user_prompt:
+        return state.user_prompt.text
+
+    # Fallback: concatenate all user messages
+    user_messages = [msg for msg in state.messages if msg.role == "user"]
+    return "\n\n".join(msg.text for msg in user_messages)
