@@ -211,21 +211,28 @@ When adding new features that affect scoring or evaluation behavior, **always ve
 ```bash
 # 1. Run a small eval with the new feature (qc_judge example)
 uv run inspect eval benchqc/qc_judge \
-  --model anthropic/claude-sonnet-4-5-20250929 \
+  --model openrouter/anthropic/claude-sonnet-4-5 \
   -T base_task=gsm8k \
   -T ground_truth_path=data/truth/gsm8k_platinum/gsm8k_ground_truth.json \
   --limit 3
 
 # 2. Test response generation with fixed scoring (rs_fix example)
 uv run inspect eval benchqc/rs_fix \
-  --model anthropic/claude-sonnet-4-5-20250929 \
+  --model openrouter/anthropic/claude-haiku-4-5 \
   -T base_task=gsm8k \
   --limit 3
 
 # 3. View the logs to verify correct behavior
 uv run inspect view
 
-# 4. Check the log structure manually:
+# 4. Check the log structure programmatically (verify config/structure):
+# Inspect provides a Python API for reading eval logs:
+#   - list_eval_logs(dir): List log files in a directory
+#   - read_eval_log(file, header_only=True): Read log metadata without samples
+#   - Log structure: log.eval.task, log.eval.config.*, log.samples
+uv run python -c "from inspect_ai.log import list_eval_logs, read_eval_log; log = read_eval_log(sorted(list_eval_logs('./logs', recursive=False), key=lambda x: x.mtime, reverse=True)[0].name, header_only=True); print(f'Task: {log.eval.task}, Epochs: {log.eval.config.epochs}, Limit: {log.eval.config.limit}')"
+
+# 5. Manual verification in inspect view:
 # - Verify target field contains expected values
 # - Check score values and metadata
 # - Ensure sample metadata is preserved correctly

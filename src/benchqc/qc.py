@@ -106,6 +106,7 @@ def qc_judge(
         dataset=transformed,
         solver=final_solver,
         scorer=validity_scorer(),
+        epochs=1,  # Override base task epochs (e.g., GPQA's 4)
     )
 
 
@@ -160,6 +161,7 @@ def qc_check(
         dataset=transformed,
         solver=final_solver,
         scorer=check_scorer(check_name=check_name, grader_model=grader_model),
+        epochs=1,  # Override base task epochs (e.g., GPQA's 4)
     )
 
 
